@@ -49,6 +49,23 @@ Limits: max 300 assets, min 20 observations (≥60 / ≥252 / ≥1260 recommende
 
 ---
 
+## Core methods (what actually measures correlation)
+
+| # | Method | Role in the pipeline |
+|---|---|---|
+| 1 | **EWMA covariance + Ledoit-Wolf shrinkage** | Estimates the covariance/correlation matrix at 3 horizons (λ = 0.94 / 0.97 / 0.99). |
+| 2 | **Pearson correlation** | The baseline linear correlation every other measure is compared against. |
+| 3 | **Eigen-decomposition (PCA-style) + Marchenko-Pastur RMT filtering** | Splits signal factors from noise eigenvalues and rebuilds a cleaned correlation matrix. |
+| 4 | **Distance correlation (dCor)** | Captures non-linear dependence that Pearson misses. |
+| 5 | **Student-t copula tail dependence (λ, ν = 5)** | Symmetric two-tailed co-movement: probability of joint extreme moves / crashes. |
+| 6 | **Effective rank + diversification ratio** | Turns the matrix into "how many independent bets do I really have". |
+| 7 | **Correlation-distance graph (MST) + persistent homology (β₀, β₁)** | Cluster and loop structure of the market. |
+| 8 | **Wasserstein-1 on rolling persistence diagrams** | Detects regime changes over time. |
+
+Supporting only (not correlation measures): log-return conversion, forward-fill cleaning, SVD pseudoinverse, FastAPI layer.
+
+---
+
 ## Results — Nifty 100 case study
 
 Universe: 92 stocks (`.NS` tickers), ≈1,845 daily log-return observations (~7 years), Student-t copula ν = 5. Pairs analysed: 4,186 (all 92·91/2 combinations). All figures below are computed directly from the CSVs in this repo.
